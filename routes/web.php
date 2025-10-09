@@ -16,6 +16,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('entries', EntryController::class);
     Route::get('/favorites', [EntryController::class, 'favorites'])->name('entries.favorites');
     Route::post('/entries/{entry}/favorite', [EntryController::class, 'toggleFavorite'])->name('entries.favorite');
+    Route::get('/stats', [EntryController::class, 'stats'])->name('entries.stats');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

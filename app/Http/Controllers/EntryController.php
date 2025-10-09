@@ -227,4 +227,60 @@ class EntryController extends Controller
         $user->last_entry_date = $today;
         $user->save();
     }
+
+    /**
+     * Display writing statistics
+     */
+    public function stats()
+    {
+        $user = auth()->user();
+
+        // Total entries
+        $totalEntries = Entry::where('user_id', $user->id)->count();
+
+        // Total words written
+        $entries = Entry::where('user_id', $user->id)->get();
+        $totalWords = $entries->sum(function ($entry) {
+            return str_word_count(strip_tags($entry->content));
+        });
+
+        // Average words per entry
+        $avgWords = $totalEntries > 0 ? round($totalWords / $totalEntries) : 0;
+
+        // Favorite count
+        $favoriteCount = Entry::where('user_id', $user->id)->where('is_favorite', true)->count();
+
+        // Entries by month (last 6 months)
+        $sixMonthsAgo = now()->subMonths(6);
+        $entriesByMonth = Entry::where('user_id', $user->id)
+            ->where('created_at', '>=', $sixMonthsAgo)
+            ->selectRaw("strftime('%Y-%m', created_at) as month, COUNT(*) as count")
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get()
+            ->pluck('count', 'month');
+
+        // Most used tags
+        $topTags = Tag::where('user_id', $user->id)
+            ->withCount('entries')
+            ->orderBy('entries_count', 'desc')
+            ->limit(5)
+            ->get();
+
+        // Recent activity (last 30 days)
+        $thirtyDaysAgo = now()->subDays(30);
+        $recentEntries = Entry::where('user_id', $user->id)
+            ->where('created_at', '>=', $thirtyDaysAgo)
+            ->count();
+
+        return view('entries.stats', compact(
+            'totalEntries',
+            'totalWords',
+            'avgWords',
+            'favoriteCount',
+            'entriesByMonth',
+            'topTags',
+            'recentEntries'
+        ));
+    }
 }

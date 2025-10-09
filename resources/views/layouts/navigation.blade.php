@@ -21,6 +21,9 @@
                     <x-nav-link :href="route('entries.favorites')" :active="request()->routeIs('entries.favorites')">
                         {{ __('⭐ Favorites') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('entries.stats')" :active="request()->routeIs('entries.stats')">
+                        {{ __('📊 Stats') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -91,6 +94,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('entries.favorites')" :active="request()->routeIs('entries.favorites')">
                 {{ __('⭐ Favorites') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('entries.stats')" :active="request()->routeIs('entries.stats')">
+                {{ __('📊 Stats') }}
             </x-responsive-nav-link>
         </div>
 
