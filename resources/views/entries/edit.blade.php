@@ -81,11 +81,18 @@
         trix-editor {
             background: transparent;
         }
-        .dark trix-toolbar .trix-button--icon {
-            filter: invert(1);
+        .dark trix-toolbar .trix-button--icon::before {
+            filter: brightness(0) invert(1);
+            opacity: 0.7;
+        }
+        .dark trix-toolbar .trix-button--icon:hover::before {
+            opacity: 1;
         }
         .dark trix-toolbar .trix-button.trix-active {
-            background: rgba(79, 70, 229, 0.3);
+            background: rgba(16, 185, 129, 0.3);
+        }
+        .dark trix-toolbar {
+            border-color: rgb(75, 85, 99) !important;
         }
     </style>
 </x-app-layout>

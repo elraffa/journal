@@ -68,6 +68,9 @@ class EntryController extends Controller
             $this->syncTags($entry, $validated['tags']);
         }
 
+        // Update streak
+        $this->updateStreak();
+
         return redirect()->route('entries.index')
             ->with('success', 'Entry created successfully.');
     }
@@ -191,5 +194,37 @@ class EntryController extends Controller
         ]);
 
         return back();
+    }
+
+    /**
+     * Update user's writing streak
+     */
+    private function updateStreak()
+    {
+        $user = auth()->user();
+        $today = now()->toDateString();
+
+        // If already wrote today, don't update
+        if ($user->last_entry_date === $today) {
+            return;
+        }
+
+        $yesterday = now()->subDay()->toDateString();
+
+        // If last entry was yesterday, continue streak
+        if ($user->last_entry_date === $yesterday) {
+            $user->current_streak += 1;
+        } else {
+            // Streak broken, start new one
+            $user->current_streak = 1;
+        }
+
+        // Update longest streak if current is higher
+        if ($user->current_streak > $user->longest_streak) {
+            $user->longest_streak = $user->current_streak;
+        }
+
+        $user->last_entry_date = $today;
+        $user->save();
     }
 }
