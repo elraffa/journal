@@ -252,9 +252,16 @@ class EntryController extends Controller
 
         // Entries by month (last 6 months)
         $sixMonthsAgo = now()->subMonths(6);
+
+        // Use appropriate date format function based on database driver
+        $driver = config('database.default');
+        $dateFormat = $driver === 'sqlite'
+            ? "strftime('%Y-%m', created_at)"
+            : "DATE_FORMAT(created_at, '%Y-%m')";
+
         $entriesByMonth = Entry::where('user_id', $user->id)
             ->where('created_at', '>=', $sixMonthsAgo)
-            ->selectRaw("strftime('%Y-%m', created_at) as month, COUNT(*) as count")
+            ->selectRaw("{$dateFormat} as month, COUNT(*) as count")
             ->groupBy('month')
             ->orderBy('month')
             ->get()
