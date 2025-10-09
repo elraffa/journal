@@ -20,11 +20,25 @@ class EntryController extends Controller
         $query = Entry::where('user_id', auth()->id())
             ->with('tags');
 
+        // Search by title or content
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('content', 'like', "%{$search}%");
+            });
+        }
+
         // Filter by tag if provided
         if ($request->has('tag')) {
             $query->whereHas('tags', function ($q) use ($request) {
                 $q->where('slug', $request->tag);
             });
+        }
+
+        // Filter by mood if provided
+        if ($request->filled('mood')) {
+            $query->where('mood', $request->mood);
         }
 
         $entries = $query->latest()->paginate(15);
@@ -55,12 +69,14 @@ class EntryController extends Controller
             'title' => 'required|string|max:255',
             'content' => 'required|string',
             'tags' => 'nullable|string',
+            'mood' => 'nullable|string',
         ]);
 
         $entry = Entry::create([
             'user_id' => auth()->id(),
             'title' => $validated['title'],
             'content' => $validated['content'],
+            'mood' => $validated['mood'] ?? null,
         ]);
 
         // Handle tags
@@ -106,11 +122,13 @@ class EntryController extends Controller
             'title' => 'required|string|max:255',
             'content' => 'required|string',
             'tags' => 'nullable|string',
+            'mood' => 'nullable|string',
         ]);
 
         $entry->update([
             'title' => $validated['title'],
             'content' => $validated['content'],
+            'mood' => $validated['mood'] ?? null,
         ]);
 
         // Handle tags

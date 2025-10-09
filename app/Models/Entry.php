@@ -13,6 +13,20 @@ class Entry extends Model
         'content',
         'user_id',
         'is_favorite',
+        'mood',
+    ];
+
+    public static $moods = [
+        'happy' => '😊 Happy',
+        'sad' => '😢 Sad',
+        'excited' => '🤩 Excited',
+        'anxious' => '😰 Anxious',
+        'calm' => '😌 Calm',
+        'grateful' => '🙏 Grateful',
+        'angry' => '😠 Angry',
+        'tired' => '😴 Tired',
+        'motivated' => '💪 Motivated',
+        'reflective' => '🤔 Reflective',
     ];
 
     public function user(): BelongsTo

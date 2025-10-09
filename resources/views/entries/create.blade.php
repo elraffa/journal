@@ -42,6 +42,25 @@
                         </div>
 
                         <div class="mb-6">
+                            <label for="mood" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                How are you feeling?
+                            </label>
+                            <select
+                                name="mood"
+                                id="mood"
+                                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
+                            >
+                                <option value="">Select a mood (optional)</option>
+                                @foreach(\App\Models\Entry::$moods as $key => $label)
+                                    <option value="{{ $key }}" {{ old('mood') == $key ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('mood')
+                                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="mb-6">
                             <label for="tags" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                                 Tags <span class="text-gray-500 dark:text-gray-400 font-normal text-xs">(comma separated)</span>
                             </label>

@@ -26,6 +26,12 @@
                             <time class="flex items-center gap-1">
                                 🕒 {{ $entry->created_at->format('g:i A') }}
                             </time>
+                            @if($entry->mood)
+                                <span>•</span>
+                                <span class="flex items-center gap-1">
+                                    {{ \App\Models\Entry::$moods[$entry->mood] }}
+                                </span>
+                            @endif
                             @if ($entry->created_at != $entry->updated_at)
                                 <span>•</span>
                                 <span class="italic">Updated {{ $entry->updated_at->diffForHumans() }}</span>

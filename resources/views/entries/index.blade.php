@@ -18,6 +18,39 @@
                 </div>
             @endif
 
+            <!-- Search and Filter Bar -->
+            <div class="mb-6">
+                <form action="{{ route('entries.index') }}" method="GET" class="flex gap-2 flex-wrap">
+                    @if(request('tag'))
+                        <input type="hidden" name="tag" value="{{ request('tag') }}">
+                    @endif
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Search entries..."
+                        class="flex-1 min-w-[200px] rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
+                    >
+                    <select
+                        name="mood"
+                        class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 dark:focus:border-emerald-500 dark:focus:ring-emerald-500"
+                    >
+                        <option value="">All Moods</option>
+                        @foreach(\App\Models\Entry::$moods as $key => $label)
+                            <option value="{{ $key }}" {{ request('mood') == $key ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="px-6 py-2 bg-emerald-600 dark:bg-emerald-500 text-white rounded-lg hover:bg-emerald-700 dark:hover:bg-emerald-600 transition-colors font-medium">
+                        Filter
+                    </button>
+                    @if(request('search') || request('mood'))
+                        <a href="{{ route('entries.index', request()->only('tag')) }}" class="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors font-medium">
+                            Clear
+                        </a>
+                    @endif
+                </form>
+            </div>
+
             @if($tags->isNotEmpty())
                 <div class="mb-6 bg-white dark:bg-gray-800 overflow-hidden shadow-lg sm:rounded-xl border dark:border-gray-700">
                     <div class="p-6">
@@ -49,7 +82,10 @@
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-lg sm:rounded-xl border dark:border-gray-700">
                     <div class="p-12 text-center">
                         <div class="text-6xl mb-4">📝</div>
-                        @if(request('tag'))
+                        @if(request('search'))
+                            <p class="text-xl text-gray-600 dark:text-gray-400 mb-4">No entries found matching "{{ request('search') }}"</p>
+                            <p class="text-gray-500 dark:text-gray-500 mb-6">Try a different search term or clear the search.</p>
+                        @elseif(request('tag'))
                             <p class="text-xl text-gray-600 dark:text-gray-400 mb-4">No entries found with this tag</p>
                             <p class="text-gray-500 dark:text-gray-500 mb-6">Try selecting a different tag or clear the filter.</p>
                         @else
@@ -72,9 +108,15 @@
                                             {{ $entry->title }}
                                         </a>
                                     </h3>
-                                    <time class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mb-3">
-                                        🕒 {{ $entry->created_at->format('M j, Y') }}
-                                    </time>
+                                    <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mb-3">
+                                        <time class="flex items-center gap-1">
+                                            🕒 {{ $entry->created_at->format('M j, Y') }}
+                                        </time>
+                                        @if($entry->mood)
+                                            <span>•</span>
+                                            <span>{{ \App\Models\Entry::$moods[$entry->mood] }}</span>
+                                        @endif
+                                    </div>
 
                                     <div class="text-gray-700 dark:text-gray-300 text-sm mb-4 line-clamp-4">
                                         {!! Str::limit(strip_tags($entry->content), 200) !!}
